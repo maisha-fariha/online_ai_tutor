@@ -1,30 +1,50 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:online_ai_tutor/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('student can complete the mock purchase and open mock learning', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(400, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
     await tester.pumpWidget(const MyApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.textContaining('Demo payments are on'), findsOneWidget);
+    expect(find.textContaining('English Speaking'), findsOneWidget);
+    expect(find.text('View course'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.text('View course'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Review your order'), findsOneWidget);
+    expect(find.text('Pay ৳2000 securely'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.byType(Checkbox),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byType(Checkbox));
     await tester.pump();
+    await tester.tap(find.text('Pay ৳2000 securely'));
+    await tester.pumpAndSettle();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Ready for payment'), findsOneWidget);
+    await tester.tap(find.text('Continue to mock payment'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Choose a test result'), findsOneWidget);
+    await tester.tap(find.text('Successful payment'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('You’re enrolled!'), findsOneWidget);
+    await tester.tap(find.text('Start learning'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('My learning'), findsOneWidget);
+    expect(find.text('Class 1: Introduce yourself'), findsOneWidget);
   });
 }
